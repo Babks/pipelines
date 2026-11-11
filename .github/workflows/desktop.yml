@@ -1,0 +1,52 @@
+name: Desktop checks and packages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install -g pnpm@11.25.0
+      - run: python -m venv .venv
+      - name: Install Python packages
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then PY=.venv/Scripts/python; else PY=.venv/bin/python; fi
+          "$PY" -m pip install -r backend/requirements-desktop.txt -r backend/requirements-dev.txt
+          if [ "$RUNNER_OS" = Linux ]; then "$PY" -m pip install 'pywebview[qt]'; fi
+          "$PY" -m pytest tests/backend -q
+      - run: pnpm --dir frontend install --frozen-lockfile
+      - run: pnpm --dir frontend build
+      - run: pnpm --dir frontend test
+      - name: Package desktop
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then PY=.venv/Scripts/python; else PY=.venv/bin/python; fi
+          "$PY" build_desktop.py
+      - name: Archive Linux package with executable permissions
+        if: runner.os == 'Linux'
+        run: tar -czf release/VTDAnalytics-linux-x86_64.tar.gz -C release VTDAnalytics
+      - name: Archive Windows package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path release/VTDAnalytics -DestinationPath release/VTDAnalytics-windows-x86_64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VTDAnalytics-${{ matrix.os }}
+          path: |
+            release/*.tar.gz
+            release/*.zip
+          if-no-files-found: error
