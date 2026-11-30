@@ -12,7 +12,10 @@ def assess_geometry(diameter, wall, length, width, depth, assessment):
     result={'status':'needs_parameters','category':None,'pressureMpa':None,'steps':steps,'messages':[]}
     if depth < (1 if diameter<=700 else 3):
         return {**result,'status':'provisional','category':'C','method':'Таблица 2.3, строка 3',
-                'messages':['Вторичное повреждение рассматривается отдельно от вмятины.']}
+                'categoryScope':'dent_only',
+                'messages':['Категория C относится только к самой вмятине по условию очень малой глубины. '
+                            'При наличии вторичного повреждения требуется его отдельная дополнительная оценка; '
+                            'категория C на него не распространяется.']}
     secondary=assessment.get('secondary', 'absent' if assessment.get('evidence') else 'unknown')
     surface=assessment.get('surfaceDepthMm')
     if secondary=='present' and surface is not None and (not isfinite(surface) or surface<0):

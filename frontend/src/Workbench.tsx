@@ -1,3 +1,4 @@
+import {CalculationNote} from './components/CalculationNote';
 import {useEffect,useMemo,useState} from 'react';
 import {Alert,Button,Empty,Input,Select,Space,Table,Tabs,Tag} from 'antd';
 import type {TableProps} from 'antd';
@@ -50,9 +51,9 @@ export default function Workbench(){
     <Space><span>Проект</span><Select style={{width:420}} placeholder="Импортируйте Excel" value={project?.id} options={projects.map(p=>({value:p.id,label:p.name}))} onChange={load}/></Space><Tag color="blue">Данные на устройстве</Tag></header>
     <div className="app-body"><Navigation page={page} onChange={setPage}/><main>
       {error&&<Alert closable onClose={()=>setError('')} type="error" showIcon title="Ошибка" description={error}/>}
-      {page==='upload'?<ImportWorkbook onImported={imported}/>:page==='methodology'?<section className="surface"><h1>Методика и происхождение данных</h1><p>СТО Lamart 2-2.3-112-2007; приложение В ТЗ; методика вмятин.</p><p>В карточке каждой записи доступны исходные ячейки, выбранные параметры и промежуточные результаты. Категория из исходной БД сохраняется отдельно от вычисленной.</p>{project?.assumptions.map(a=><Alert key={a} style={{marginBottom:12}} type="warning" title={a}/>)}</section>:<>
+      {page==='upload'?<ImportWorkbook onImported={imported}/>:page==='methodology'?<section className="surface"><h1>Методика и происхождение данных</h1><p>СТО Lamart 2-2.3-112-2007; приложение В ТЗ; методика вмятин.</p><p>В карточке каждой записи доступны исходные ячейки, выбранные параметры и промежуточные результаты. Категория из исходной БД сохраняется отдельно от вычисленной.</p><ul>{project?.assumptions.map(a=><li key={a}>{a}</li>)}</ul></section>:<>
       <div className="page-heading"><div><h1>Общий реестр дефектов</h1><p>{project?.name??'Проект не выбран'}</p></div><Space><Button onClick={()=>setPage('upload')}>Загрузить Excel</Button><Button disabled={!project} loading={busy} onClick={recalculate}>Пересчитать</Button><Button disabled={!project} onClick={()=>project&&downloadReport(project.id).catch(e=>setError(String(e)))}>Экспорт Excel</Button></Space></div>
-      {project&&<Alert type="warning" showIcon title="Расчёты на реальных данных с явными допущениями" description={project.assumptions.join(' ')}/>}
+      {project&&<CalculationNote title="Условия расчёта"><ul>{project.assumptions.map(a=><li key={a}>{a}</li>)}</ul></CalculationNote>}
       {!!project?.errors.length&&<Alert type="error" title={`Ошибки данных: ${project.errors.length}`} description={project.errors.slice(0,4).map(e=>`Строка ${e.row}: ${e.message}`).join('; ')}/>}
       <Tabs activeKey={tab} onChange={v=>{setTab(v);setPagination(p=>({...p,current:1}));}} items={[{key:'all',label:'Все дефекты'},{key:'corrosion',label:'Коррозия'},{key:'dent',label:'Вмятины'}]}/>
       <Space wrap style={{marginBottom:20}}><Input.Search aria-label="Поиск по ID" placeholder="Поиск по ID" value={query} onChange={e=>{setQuery(e.target.value);setPagination(p=>({...p,current:1}));}}/>

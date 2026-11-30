@@ -8,7 +8,7 @@ export interface RecordDefect {
   assessmentSources?:Record<string,SourceCell>; materialDefaults?:Record<string,number|string>; materialSources?:Record<string,SourceCell>; pressureCandidates?:Record<string,SourceCell>;
   assessment?:{pressureSource?:string;material?:Record<string,number|string>|null;evidence?:string;secondary?:string;surfaceDepthMm?:number|null;sector?:string;weldZone?:string};
   raw:Record<string,unknown>; members?:RecordDefect[];
-  result:{status:string;pressureMpa:number|null;category:'A'|'B'|'C'|null;
+  result:{categoryScope?:'dent_only';status:string;pressureMpa:number|null;category:'A'|'B'|'C'|null;
     messages:string[];method?:string;model?:string;steps?:Record<string,unknown>;preliminaryCategory?:'A'|'B'|'C'};
 }
 export interface Project {

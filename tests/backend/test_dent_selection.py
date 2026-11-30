@@ -34,3 +34,25 @@ def test_regular_upper_without_damage():
 def test_method_examples(length,width,depth,category):
     r=assess(l=length,w=width,h=depth)
     assert r['preliminaryCategory']==category
+
+
+@pytest.mark.parametrize('secondary', ['present', 'absent', 'unknown'])
+def test_shallow_category_applies_only_to_dent(secondary):
+    result=assess(h=.9,secondary=secondary)
+    assert result['category']=='C'
+    assert result['categoryScope']=='dent_only'
+    assert result['pressureMpa'] is None
+    assert 'отдельная дополнительная оценка' in ' '.join(result['messages'])
+    assert 'не распространяется' in ' '.join(result['messages'])
+
+
+@pytest.mark.parametrize('diameter,depth', [(530,1),(700,1),(701,3)])
+def test_exact_depth_boundary_is_not_shallow(diameter,depth):
+    assert assess(d=diameter,h=depth).get('categoryScope')!='dent_only'
+
+
+@pytest.mark.parametrize('length,width,depth',[(19,107,4.24),(61,30,5.14)])
+def test_reference_small_examples_require_rm2(length,width,depth):
+    result=assess(l=length,w=width,h=depth)
+    assert result['status']=='awaiting_rm2'
+    assert result['category'] is None

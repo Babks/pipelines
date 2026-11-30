@@ -1,3 +1,4 @@
+import {CalculationNote} from './CalculationNote';
 import {Alert, Button, Descriptions, Upload} from 'antd';
 import {InboxOutlined} from '@ant-design/icons';
 import {useState} from 'react';
@@ -24,7 +25,7 @@ export function ImportWorkbook({onImported}:{onImported:(p:Project)=>void}) {
     <Descriptions column={1} items={[{key:'s',label:'Листы',children:'anom — аномалии; weld — параметры труб'},
       {key:'p',label:'Профиль расчёта',children:'Совместимость со старым скриптом: pd; десятичные часы; одометр в метрах'},
       {key:'v',label:'Проверка',children:busy?'Чтение книги и проверка строк…':'Проверка начнётся после нажатия кнопки'}]}/>
-    <Alert type="warning" showIcon title="Условия интерпретации исходных данных" description="Справочники оставляют смысл pd и единицы углов неподтверждёнными. Вычисления по профилю старого скрипта будут отмечены как предварительные; исходные значения и адреса ячеек сохраняются."/>
+    <CalculationNote title="Как интерпретируются данные">Справочники оставляют смысл pd и единицы углов неподтверждёнными. Вычисления по профилю старого скрипта будут отмечены как предварительные; исходные значения и адреса ячеек сохраняются.</CalculationNote>
     {error&&<Alert style={{marginTop:16}} type="error" showIcon title="Ошибка импорта" description={error}/>}
     <Button style={{marginTop:24}} type="primary" loading={busy} disabled={!file} onClick={run}>Проверить и импортировать</Button>
   </section>;

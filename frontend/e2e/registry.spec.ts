@@ -56,3 +56,16 @@ test('dent material sources and reversible manual override',async({page})=>{
   await page.getByText(/^anom.pd —/).click();
   await expect(drawer.getByRole('spinbutton',{name:'Рабочее давление, МПа',exact:true})).toBeDisabled();
 });
+
+
+test('import conditions are compact and keyboard accessible',async({page})=>{
+  await page.goto('/');
+  const note=page.locator('details.calculation-note');
+  await expect(note).not.toHaveAttribute('open','');
+  await note.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(note).toHaveAttribute('open','');
+  await expect(note).toContainText('исходные значения и адреса ячеек');
+  await page.keyboard.press('Enter');
+  await expect(note).not.toHaveAttribute('open','');
+});

@@ -1,3 +1,4 @@
+import {CalculationNote} from './CalculationNote';
 import {Alert,Button,Descriptions,Drawer,Table,Tabs,Tag,Input,Select,InputNumber} from 'antd';
 import {useState} from 'react';
 import type {RecordDefect} from '../types/project';
@@ -41,10 +42,15 @@ export function CalculationCard({defect,onClose,onRecalculate,busy,onRm3}:{defec
     <h3>Промежуточные результаты</h3><Descriptions bordered column={1} size="small" items={Object.entries(r.steps??{}).map(([key,v])=>({key,label:key,children:show(v)}))}/>
     {!!Object.keys(defect.assessmentSources??{}).length&&<><h3>Источники обследования и материала</h3><Descriptions column={1} items={Object.entries(defect.assessmentSources??{}).map(([key,s])=>({key,label:key,children:`${s.sheet}!${s.cell}: ${show(s.value)}`}))}/></>}
     <h3>Выбранные источники параметров трубы</h3><Descriptions column={1} items={Object.entries(defect.inputSources??{}).map(([key,s])=>({key,label:key,children:s?`${s.sheet}!${s.cell}: ${show(s.value)}`:'Нет данных'}))}/></>;
-  const result=<><Alert type={r.status==='invalid'?'error':'warning'} showIcon title={r.status==='awaiting_rm2'?'Ожидает дополнительного расчёта РМ2':r.status==='provisional'?'Предварительный расчёт по указанным допущениям':'Расчёт требует исходных данных'} description={r.messages.join(' ')}/>
+  const statusTitle=r.status==='awaiting_rm2'?'Ожидает дополнительного расчёта РМ2':r.status==='provisional'?'Предварительный результат':'Расчёт требует исходных данных';
+  const result=<>{r.status==='invalid'?<Alert type="error" showIcon title="Ошибка данных" description={r.messages.join(' ')}/>:<>
+    <p className="calculation-status">{statusTitle}</p>
+    {r.categoryScope==='dent_only'&&<p className="calculation-status">Категория относится только к вмятине. Вторичное повреждение требует отдельной оценки.</p>}
+    {!!r.messages.length&&<CalculationNote title="Пояснения к результату"><ul>{r.messages.map((m,i)=><li key={i}>{m}</li>)}</ul></CalculationNote>}
+  </>}
     {r.preliminaryCategory&&<p>Предварительная оценка РМ3: {r.preliminaryCategory}. {r.status==='awaiting_rm2'?'Окончательная категория отсутствует.':''}</p>}
     <Descriptions bordered column={1} items={[{key:'p',label:'Разрушающее давление, МПа',children:r.pressureMpa?.toFixed(6)??'Не определено'},
-      {key:'cat',label:'Предварительная категория',children:r.category?<Tag color="orange">{r.category}</Tag>:'Не определена'}]}/></>;
+      {key:'cat',label:r.categoryScope==='dent_only'?'Категория самой вмятины':'Предварительная категория',children:r.category?<Tag color="orange">{r.category}</Tag>:'Не определена'}]}/></>;
   return <Drawer open size={760} title={`Дефект ${defect.sourceId}`} onClose={onClose} mask={false}
     footer={<Button onClick={onRecalculate} loading={busy}>Пересчитать проект</Button>}>
     <Tabs items={[{key:'data',label:'Данные',children:data},{key:'calc',label:'Расчёт',children:calc},{key:'result',label:'Результат',children:result},...(defect.members?[{key:'members',label:'Состав группы',children:<Table rowKey="id" dataSource={defect.members} pagination={false} columns={[{title:'ID',dataIndex:'sourceId'},{title:'Длина, мм',dataIndex:'lengthMm'},{title:'Глубина, мм',dataIndex:'depthMm'},{title:'Положение, м',dataIndex:'positionM'}]}/>}]:[])]}/>

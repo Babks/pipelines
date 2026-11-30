@@ -42,6 +42,8 @@ def regular(d,t,length,width,depth,material,crack=None):
         raise ValueError('Параметры материала и давление должны быть положительными конечными числами')
     steel=material['steel']
     if steel not in ('domestic','imported'):raise ValueError('Выберите тип стали')
+    # П. 2.2.7: отклонение на контуре — половина порога 1/3 мм.
+    # Для примера табл. 2.5.5.6 это даёт 0,47984%; его 0,41% воспроизводятся при delta=3 мм.
     delta=.5 if d<=700 else 1.5
     if depth<=delta:raise ValueError('Глубина должна превышать отклонение на контуре')
     scale=pi/(2*acos((delta/depth)**(1/3)))

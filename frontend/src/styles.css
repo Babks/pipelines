@@ -1027,3 +1027,10 @@ h1 {
   color: #fff !important;
   text-shadow: none;
 }
+
+.calculation-note { margin: 10px 0 14px; color: #596579; font-size: 13px; }
+.calculation-note summary { cursor: pointer; width: fit-content; padding: 5px 0; }
+.calculation-note summary:focus-visible { outline: 2px solid #2463eb; outline-offset: 3px; }
+.calculation-note > div { padding: 8px 12px; border-left: 2px solid #dce2e9; line-height: 1.6; }
+.calculation-note ul { margin: 0; padding-left: 18px; }
+.calculation-status { color: #465366; font-size: 13px; line-height: 1.6; }
