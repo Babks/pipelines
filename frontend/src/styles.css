@@ -1034,3 +1034,8 @@ h1 {
 .calculation-note > div { padding: 8px 12px; border-left: 2px solid #dce2e9; line-height: 1.6; }
 .calculation-note ul { margin: 0; padding-left: 18px; }
 .calculation-status { color: #465366; font-size: 13px; line-height: 1.6; }
+
+.formula-step {padding:16px 0;border-bottom:1px solid #e5e9ef;}
+.formula-expression {font-family:Cambria,Georgia,serif;font-size:16px;line-height:1.8;overflow-wrap:anywhere;}
+.formula-step pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;}
+.formula-step summary {cursor:pointer;color:#596579;}

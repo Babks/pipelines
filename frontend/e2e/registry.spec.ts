@@ -12,6 +12,9 @@ test('real Excel import, card, group, persistence and export',async({page})=>{
   await page.locator('tr[data-row-key="91199328@31"]').click();
   const drawer=page.getByRole('dialog');
   await expect(drawer).toContainText('anom, строка 31');
+  await drawer.getByRole('tab',{name:'Формулы и методика',exact:true}).click();
+  await expect(drawer).toContainText('(6.4)');
+  await expect(drawer).toContainText('СТО 2-2.3-112-2007');
   await drawer.getByRole('tab',{name:'Результат',exact:true}).click();
   await expect(drawer).toContainText('13.595063');
   await drawer.getByRole('button',{name:'Закрыть',exact:true}).click();

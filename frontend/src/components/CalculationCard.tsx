@@ -1,3 +1,4 @@
+import {FormulaTrace} from './FormulaTrace';
 import {CalculationNote} from './CalculationNote';
 import {Alert,Button,Descriptions,Drawer,Table,Tabs,Tag,Input,Select,InputNumber} from 'antd';
 import {useState} from 'react';
@@ -53,6 +54,6 @@ export function CalculationCard({defect,onClose,onRecalculate,busy,onRm3}:{defec
       {key:'cat',label:r.categoryScope==='dent_only'?'Категория самой вмятины':'Предварительная категория',children:r.category?<Tag color="orange">{r.category}</Tag>:'Не определена'}]}/></>;
   return <Drawer open size={760} title={`Дефект ${defect.sourceId}`} onClose={onClose} mask={false}
     footer={<Button onClick={onRecalculate} loading={busy}>Пересчитать проект</Button>}>
-    <Tabs items={[{key:'data',label:'Данные',children:data},{key:'calc',label:'Расчёт',children:calc},{key:'result',label:'Результат',children:result},...(defect.members?[{key:'members',label:'Состав группы',children:<Table rowKey="id" dataSource={defect.members} pagination={false} columns={[{title:'ID',dataIndex:'sourceId'},{title:'Длина, мм',dataIndex:'lengthMm'},{title:'Глубина, мм',dataIndex:'depthMm'},{title:'Положение, м',dataIndex:'positionM'}]}/>}]:[])]}/>
+    <Tabs items={[{key:'data',label:'Данные',children:data},{key:'formulas',label:'Формулы и методика',children:<FormulaTrace defect={defect}/>},{key:'calc',label:'Расчёт',children:calc},{key:'result',label:'Результат',children:result},...(defect.members?[{key:'members',label:'Состав группы',children:<Table rowKey="id" dataSource={defect.members} pagination={false} columns={[{title:'ID',dataIndex:'sourceId'},{title:'Длина, мм',dataIndex:'lengthMm'},{title:'Глубина, мм',dataIndex:'depthMm'},{title:'Положение, м',dataIndex:'positionM'}]}/>}]:[])]}/>
   </Drawer>;
 }
