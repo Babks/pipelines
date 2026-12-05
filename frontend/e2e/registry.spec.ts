@@ -15,7 +15,7 @@ test('real Excel import, card, group, persistence and export',async({page})=>{
   await drawer.getByRole('tab',{name:'Формулы и методика',exact:true}).click();
   await expect(drawer).toContainText('(6.4)');
   await expect(drawer).toContainText('СТО 2-2.3-112-2007');
-  await expect(drawer.locator('.formula-expression sub').filter({hasText:/^разр$/}).first()).toBeVisible();
+  await expect(drawer.locator('.formula-expression sub').filter({hasText:/^р$/}).first()).toBeVisible();
   await expect(drawer.locator('.formula-expression sub').filter({hasText:/^вр$/}).first()).toBeVisible();
   await expect(drawer.locator('.formula-expression sup').first()).toHaveText('2');
   await drawer.getByRole('tab',{name:'Результат',exact:true}).click();
